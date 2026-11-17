@@ -922,6 +922,7 @@ public class MetadataTracker extends ActivatableTracker
 
         LOGGER.info("{}-[CORE {}] Starting metadata tracker execution", Thread.currentThread().getId(), coreName);
         boolean reachedLagBoundary = false;
+        boolean holdWriteLock = false;
 
         do
         {
@@ -931,7 +932,11 @@ public class MetadataTracker extends ActivatableTracker
                 * This write lock is used to lock out the Commit Tracker. The ensures that the MetaDataTracker will
                 * not be indexing content while commits or rollbacks are occurring.
                 */
-                getWriteLock().acquire();
+                if (!holdWriteLock)
+                {
+                    getWriteLock().acquire();
+                }
+                holdWriteLock = false;
 
                 /*
                 * We acquire the tracker state again here and set it globally. This is because the
@@ -1068,6 +1073,9 @@ public class MetadataTracker extends ActivatableTracker
                 {
                     reachedLagBoundary = true;
                 }
+
+                // Nothing indexed: keep the lock so a commit can't run before the newer transactions are indexed.
+                holdWriteLock = eligibleTransactionBatches.isEmpty() && !reachedLagBoundary && !transactions.getTransactions().isEmpty();
             }
             catch(Exception e)
             {
@@ -1075,7 +1083,10 @@ public class MetadataTracker extends ActivatableTracker
             }
             finally
             {
-                getWriteLock().release();
+                if (!holdWriteLock)
+                {
+                    getWriteLock().release();
+                }
             }
         
         }

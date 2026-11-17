@@ -64,6 +64,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -535,5 +536,38 @@ public class MetadataTrackerTest
         verify(srv).indexTransaction(missing, true);
         verify(srv, times(1)).indexTransaction(any(Transaction.class), anyBoolean());
         verify(repositoryClient).getTransactions(eq(200L), isNull(), anyLong(), isNull(), anyInt());
+    }
+
+    @Test(timeout = 10000)
+    public void commitWaitsForNewerTransactionsBehindAnIndexedPage() throws Exception
+    {
+        trackingState(0L, 1000L, 5000L);
+        Transaction indexed = transaction(1L, 100L);
+        Transaction missing = transaction(2L, 300L);
+        when(srv.txnInIndex(1L, true)).thenReturn(true);
+        List<String> events = Collections.synchronizedList(new ArrayList<>());
+        doAnswer(invocation -> events.add("index")).when(srv).indexTransaction(missing, true);
+        Thread commit = new Thread(() -> {
+            metadataTracker.getWriteLock().acquireUninterruptibly();
+            events.add("commit");
+            metadataTracker.getWriteLock().release();
+        });
+        when(repositoryClient.getTransactions(anyLong(), isNull(), anyLong(), isNull(), anyInt()))
+            .thenAnswer(invocation -> {
+                // The commit tracker queues for the write lock while the tracker reads an already-indexed page.
+                commit.start();
+                while (!metadataTracker.getWriteLock().hasQueuedThreads())
+                {
+                    Thread.sleep(10);
+                }
+                return new Transactions(List.of(indexed));
+            })
+            .thenReturn(new Transactions(List.of(missing)))
+            .thenReturn(new Transactions(Collections.emptyList()));
+
+        metadataTracker.trackTransactions();
+        commit.join();
+
+        assertEquals(List.of("index", "commit"), events);
     }
 }
