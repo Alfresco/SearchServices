@@ -33,7 +33,7 @@
       <!-- Solr startup scripts do not work with any Java version higher than 9 so the scripts have been patched -->
       <solr.zip>https://artifacts.hyland.dev/public/alfresco-public/maven/org/apache/solr/solr/solr-${solr.version}/solr-solr-${solr.version}.zip</solr.zip>
       <solr.directory>${project.build.directory}/solr-${solr.version}</solr.directory>
-      <license-maven-plugin.version>2.0.1</license-maven-plugin.version>
+      <license-maven-plugin.version>2.10.1</license-maven-plugin.version>
       <licenseName>enterprise</licenseName>
       <license.update.dryrun>true</license.update.dryrun>
       <license.update.copyright>false</license.update.copyright>
@@ -41,18 +41,18 @@
       <dependency.alfresco.xml-factory.version>1.3</dependency.alfresco.xml-factory.version>
       <dependency.alfresco-data-model.version>18.20</dependency.alfresco-data-model.version>
 
-      <!-- 2.22.3 supersedes 2.18.6, which was the first release to fix GHSA-72hv-8253-57qq
+      <!-- 2.23.1 supersedes 2.18.6, which was the first release to fix GHSA-72hv-8253-57qq
            (jackson-core async parser maxNumberLength bypass, MEDIUM); do not downgrade below 2.18.6.
            NOTE: htrace-core 3.2.0-incubating shades Jackson 2.4.0 internally; this property cannot
            override the shaded copy. The shaded JAR is physically removed in:
              - search-services/packaging/pom.xml (unpack exclude + antrun delete)
              - insight-engine/alfresco-insight-zeppelin/pom.xml (unpack exclude)
            The alfresco-insight-jdbc shaded jar uses an explicit <includes> list so htrace is not shaded in. -->
-      <dependency.jackson.version>2.22.3</dependency.jackson.version>
-      <dependency.jackson-annotations.version>2.22</dependency.jackson-annotations.version>
-      <dependency.google.guava.version>33.1.0-jre</dependency.google.guava.version>
-      <dependency.apache-commons-compress.version>1.26.1</dependency.apache-commons-compress.version>
-      <dependency.apache-commons-lang3.version>3.18.0</dependency.apache-commons-lang3.version>
+      <dependency.jackson.version>2.23.1</dependency.jackson.version>
+      <dependency.jackson-annotations.version>2.23</dependency.jackson-annotations.version>
+      <dependency.google.guava.version>33.8.0-jre</dependency.google.guava.version>
+      <dependency.apache-commons-compress.version>1.28.0</dependency.apache-commons-compress.version>
+      <dependency.apache-commons-lang3.version>3.22.0</dependency.apache-commons-lang3.version>
       <dependency.jakarta.xml.bind-api.version>3.0.1</dependency.jakarta.xml.bind-api.version>
       <!-- Restlet 2.5.x is the last line on javax.servlet (2.6+ is jakarta) and is published to Maven Central
            under the org.restlet groupId, replacing org.restlet.jee 2.3.x from maven.restlet.talend.com. -->
@@ -62,34 +62,35 @@
 
       <dependency.xpp3.version>1.1.4c</dependency.xpp3.version>
       <dependency.jaxen.version>1.2.0</dependency.jaxen.version>
-      <dependency.jaxb-xjc.version>4.0.3</dependency.jaxb-xjc.version>
+      <dependency.jaxb-xjc.version>4.0.9</dependency.jaxb-xjc.version>
 
       <dependency.calcite.version>1.42.0</dependency.calcite.version>
-      <dependency.avatica.version>1.29.0</dependency.avatica.version>
+      <dependency.avatica.version>1.30.0</dependency.avatica.version>
       <dependency.commons-text.version>1.15.0</dependency.commons-text.version>
+      <!-- Kept on 1.7.x: Solr 6.6 logs through slf4j-reload4j/log4j 1.x -->
       <dependency.slf4j.version>1.7.36</dependency.slf4j.version>
-      <dependency.cxf.version>4.2.3</dependency.cxf.version>
+      <dependency.cxf.version>4.2.5</dependency.cxf.version>
 
       <dependency.javax.servlet.api.version>3.1.0</dependency.javax.servlet.api.version>
 
       <dependency.junit.version>4.13.2</dependency.junit.version>
-      <dependency.mockito.version>5.12.0</dependency.mockito.version>
+      <dependency.mockito.version>5.25.0</dependency.mockito.version>
       <dependency.carrotsearch.randomizedtesting.version>2.8.1</dependency.carrotsearch.randomizedtesting.version>
       <dependency.chemistry.opencmis.version>1.1.0</dependency.chemistry.opencmis.version>
-      <dependency.protobuf.version>3.25.5</dependency.protobuf.version>
-      <dependency.jayway.jsonpath.version>2.9.0</dependency.jayway.jsonpath.version>
-      <dependency.janino.version>3.1.10</dependency.janino.version>
+      <dependency.protobuf.version>3.25.9</dependency.protobuf.version>
+      <dependency.jayway.jsonpath.version>2.10.0</dependency.jayway.jsonpath.version>
+      <dependency.janino.version>3.1.12</dependency.janino.version>
       <dependency.commons-fileupload.version>1.6.0</dependency.commons-fileupload.version>
-      <dependency.commons-io.version>2.15.1</dependency.commons-io.version>
-      <dependency.commons-codec.version>1.16.1</dependency.commons-codec.version>
-      <dependency.spring.version>7.0.9</dependency.spring.version>
+      <dependency.commons-io.version>2.22.0</dependency.commons-io.version>
+      <dependency.commons-codec.version>1.23.0</dependency.commons-codec.version>
+      <dependency.spring.version>7.1.0</dependency.spring.version>
       <dependency.spring-e2e-test.version>5.3.39</dependency.spring-e2e-test.version>
-      <!-- 3.9.6 clears GHSA-7xrh-hqfc-g7qr and GHSA-crhr-qqj8-rpxc, and resolves netty 4.1.137
-           so it agrees with the pin below (3.9.5 still wants the vulnerable 4.1.130). -->
-      <dependency.zookeeper.version>3.9.6</dependency.zookeeper.version>
-      <!-- Pinned so a transitive bump cannot reintroduce a vulnerable netty. -->
-      <dependency.netty.version>4.1.137.Final</dependency.netty.version>
-      <dependency.mime4j.version>0.8.11</dependency.mime4j.version>
+      <!-- 3.9.6+ clears GHSA-7xrh-hqfc-g7qr and GHSA-crhr-qqj8-rpxc (3.9.5 still wants the vulnerable netty 4.1.130). -->
+      <dependency.zookeeper.version>3.9.7</dependency.zookeeper.version>
+      <!-- Pinned so a transitive bump cannot reintroduce a vulnerable netty. Kept on 4.1.x:
+           ZooKeeper 3.9 is built against netty 4.1. -->
+      <dependency.netty.version>4.1.142.Final</dependency.netty.version>
+      <dependency.mime4j.version>0.8.16</dependency.mime4j.version>
    </properties>
    <dependencyManagement>
       <dependencies>
@@ -407,7 +408,7 @@
          <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-failsafe-plugin</artifactId>
-            <version>2.22.2</version>
+            <version>3.5.6</version>
             <executions>
                <execution>
                   <goals>
